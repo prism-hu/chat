@@ -203,6 +203,7 @@ model_list:
   # 価格 ($/1M tokens, in/out、2026-10-13 の /api/v1/models/<id>/endpoints):
   #   mimo-v2.6-pro       Xiaomi   0.435 / 0.87   ctx 1,048,576
   #   deepseek-v4.1-flash DeepSeek 0.15  / 0.60   ctx 1,048,576
+  #   deepseek-v4.1-flash-1017 同上 (2026-10-18 確認、snapshot 版でも価格は同じ)
   #   kimi-k2.6           Moonshot 0.95  / 4.00   ctx 262,144 (公開ウェイトが INT4 QAT。公式も int4)
   - model_name: openrouter/mimo-v2.6-pro
     litellm_params:
@@ -216,6 +217,21 @@ model_list:
   - model_name: openrouter/deepseek-v4.1-flash
     litellm_params:
       model: openrouter/deepseek/deepseek-v4.1-flash
+      api_key: os.environ/OPEN_ROUTER_API_KEY
+      extra_body:
+        provider: {order: [DeepSeek], allow_fallbacks: false}
+    model_info:
+      max_input_tokens: 1048576
+
+  # **無印 deepseek-v4.1-flash は浮動エイリアス。** DeepSeek 公式の API 名
+  # `deepseek-flash` が最新 snapshot を指すので、公式固定の無印は 2026-10-18 時点で
+  # 既に 1017 を返す (レスポンスの model が deepseek-v4.1-flash-1017)。初版
+  # (2026-09) の重みは公式から消え、残っているのは fp4/fp8 の他社ホストだけ。
+  # 下の -1017 は snapshot 固定 — 次の更新で無印が動いても中身が変わらない。
+  # 評価の比較には -1017 の方を使う。
+  - model_name: openrouter/deepseek-v4.1-flash-1017
+    litellm_params:
+      model: openrouter/deepseek/deepseek-v4.1-flash-1017
       api_key: os.environ/OPEN_ROUTER_API_KEY
       extra_body:
         provider: {order: [DeepSeek], allow_fallbacks: false}
