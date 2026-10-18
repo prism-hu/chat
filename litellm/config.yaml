@@ -218,6 +218,7 @@ model_list:
     litellm_params:
       model: openrouter/deepseek/deepseek-v4.1-flash
       api_key: os.environ/OPEN_ROUTER_API_KEY
+      reasoning_effort: high
       extra_body:
         provider: {order: [DeepSeek], allow_fallbacks: false}
     model_info:
@@ -229,10 +230,15 @@ model_list:
   # (2026-09) の重みは公式から消え、残っているのは fp4/fp8 の他社ホストだけ。
   # 下の -1017 は snapshot 固定 — 次の更新で無印が動いても中身が変わらない。
   # 評価の比較には -1017 の方を使う。
+  # reasoning_effort は公式の既定 (high) と同じだが明示しておく (gpt/gemini と同じく
+  # 「何も送らないクライアント」の保険)。DeepSeek の段は low / high / max の 3 つで、
+  # medium / xhigh は high に、ultra は max に読み替えられる (公式 Thinking Mode の表)。
+  # 段を変えても思考トークンはばらつきに埋もれる (2026-10-18 実測、1017・各 3 回)。
   - model_name: openrouter/deepseek-v4.1-flash-1017
     litellm_params:
       model: openrouter/deepseek/deepseek-v4.1-flash-1017
       api_key: os.environ/OPEN_ROUTER_API_KEY
+      reasoning_effort: high
       extra_body:
         provider: {order: [DeepSeek], allow_fallbacks: false}
     model_info:
