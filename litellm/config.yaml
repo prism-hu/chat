@@ -1,12 +1,12 @@
 model_list:
-  - model_name: claude-opus-4-6
+  - model_name: claude-opus-5-5
     litellm_params:
-      model: anthropic/claude-opus-4-6
+      model: anthropic/claude-opus-5-5
       api_key: os.environ/CLAUDE_OAUTH_TOKEN
 
-  - model_name: claude-sonnet-4-6
+  - model_name: claude-sonnet-5-5
     litellm_params:
-      model: anthropic/claude-sonnet-4-6
+      model: anthropic/claude-sonnet-5-5
       api_key: os.environ/CLAUDE_OAUTH_TOKEN
 
   # --- OpenAI (公式 API 直) ---
@@ -26,37 +26,54 @@ model_list:
   # クライアントが送ってくればそちらが優先されるので、ここは「何も送らない
   # クライアント」のための保険。
   #
-  # gpt-5.6 ラインナップ (2026-08 時点)。3つとも context 1.05M / chat mode。
-  # 価格は $/1M tokens (in / out、cached in はその 1/10):
-  #   luna   0.20 /  1.20   — 低価格枠。日常用
-  #   terra  2.00 / 12.00   — 中位。旧 gpt-5.4 ($2.50/$15.00) の下位互換的な位置
-  #   sol    5.00 / 30.00   — フラッグシップ。gpt-5.5 / gpt-5.6 base と同額
-  # 参考: 旧 gpt-5.1 は $1.25/$10.00 で context 272K。
+  # 2026-10-19 に gpt-6 系へ切り替え (gpt-5.6-* は外した)。6.1 が出ているのは sol だけ
+  # なので、luna / astra は 6 のまま。3 つとも context 1.05M。
+  # 価格は $/1M tokens (in / out、2026-10-19 の OpenRouter /api/v1/models の openai/* 表記):
+  #   gpt-6-luna    0.10 /  0.50   — 低価格枠。日常用
+  #   gpt-6.1-sol   2.00 / 10.00   — 中位 (6 系では sol が中位)
+  #   gpt-6-astra  10.00 / 50.00   — フラッグシップ
+  # 参考: 旧 gpt-5.6 は luna 0.20/1.20・terra 2.00/12.00・sol 5.00/30.00。
+  #
+  # **gpt-6 系は `model_info: {mode: responses}` が必須 (2026-10-19 実測)。** Chat
+  # Completions の口だと、tools を付けたときに reasoning_effort をどの段にしても 400
+  #   "Function tools with reasoning_effort are not supported for gpt-6-luna in
+  #    /v1/chat/completions. To use function tools, use /v1/responses ..."
+  # になる (通るのは luna の `none` だけ。sol は none を受け付けない)。gpt-5.6 では
+  # 「明示すれば通る」だった (上の注記) のが、6 では Responses に回すしかない。
+  # mode: responses にすると litellm が chat/completions を Responses API に変換して
+  # 投げるので、クライアントは chat/completions のままでよい (stream 有無・tools・
+  # reasoning_effort とも gw 経由で確認済み)。
   #
   # 使うモデルを増やすときはこのブロックに追記する。実際に使える ID は
   #   curl -s https://api.openai.com/v1/models -H "Authorization: Bearer $OPENAI_API_KEY"
-  # で確認できる (2026-08 時点で 125 件)。ただし mode が `responses` のモデル
-  # (gpt-5.x-pro / -codex 系) は Chat Completions では叩けないので注意。
-  - model_name: gpt-5.6-luna
+  # で確認できる。ただし mode が `responses` のモデル
+  # (-pro / -codex 系) は Chat Completions では叩けないので注意。
+  - model_name: gpt-6-luna
     litellm_params:
-      model: openai/gpt-5.6-luna
+      model: openai/gpt-6-luna
       api_key: os.environ/OPENAI_API_KEY
       reasoning_effort: medium
+    model_info:
+      mode: responses
 
-  - model_name: gpt-5.6-terra
+  - model_name: gpt-6.1-sol
     litellm_params:
-      model: openai/gpt-5.6-terra
+      model: openai/gpt-6.1-sol
       api_key: os.environ/OPENAI_API_KEY
       reasoning_effort: medium
+    model_info:
+      mode: responses
 
-  - model_name: gpt-5.6-sol
+  - model_name: gpt-6-astra
     litellm_params:
-      model: openai/gpt-5.6-sol
+      model: openai/gpt-6-astra
       api_key: os.environ/OPENAI_API_KEY
       reasoning_effort: medium
+    model_info:
+      mode: responses
 
   # --- ChatGPT サブスク (Codex OAuth)。API キーではなく OAuth。 ---
-  # 上の gpt-5.6-* が **従量課金の公式 API**、こちらが **サブスクの枠**。中身は
+  # 上の gpt-6* が **従量課金の公式 API**、こちらが **サブスクの枠**。中身は
   # 同じモデルでも課金先が違うので、クライアントから見える名前を `codex/` 前置き
   # にして取り違えを防ぐ (ollama/* と同じ考え方)。
   #
@@ -136,27 +153,31 @@ model_list:
   #     と metadata を**拒否する**。litellm が落とすので設定は不要。
   #   - ChatGPT サブスクを公式クライアント以外から叩くのは OpenAI の利用規約上
   #     グレー。アカウント停止のリスクは自分持ちで使うこと。
-  - model_name: codex/gpt-5.6-sol
+  # 2026-10-19: gpt-6 系 4 つ (gpt-6.1-sol / gpt-6-sol / gpt-6-luna / gpt-6-astra) が
+  # このアカウントで通ることを確認 (使い捨てコンテナで litellm.responses を直叩き)。
+  # 公式 API 側と揃えて 3 つを載せる。gpt-5.6-luna は既存の利用 (fugu の cron 等) の
+  # ために残す。他の gpt-5.x は外した。
+  - model_name: codex/gpt-6-astra
     litellm_params:
-      model: chatgpt/gpt-5.6-sol
+      model: chatgpt/gpt-6-astra
     model_info:
       mode: responses
 
-  - model_name: codex/gpt-5.6-terra
+  - model_name: codex/gpt-6.1-sol
     litellm_params:
-      model: chatgpt/gpt-5.6-terra
+      model: chatgpt/gpt-6.1-sol
+    model_info:
+      mode: responses
+
+  - model_name: codex/gpt-6-luna
+    litellm_params:
+      model: chatgpt/gpt-6-luna
     model_info:
       mode: responses
 
   - model_name: codex/gpt-5.6-luna
     litellm_params:
       model: chatgpt/gpt-5.6-luna
-    model_info:
-      mode: responses
-
-  - model_name: codex/gpt-5.5
-    litellm_params:
-      model: chatgpt/gpt-5.5
     model_info:
       mode: responses
 
@@ -252,6 +273,21 @@ model_list:
         provider: {order: [Moonshot AI], allow_fallbacks: false}
     model_info:
       max_input_tokens: 262144
+
+  # **Muse Spark Open (meta/muse-spark-open) は Meta 公式のホストが無い** (2026-10-19 時点で
+  # Modal / Together / Nebius / Fireworks / BaseTen の 5 社。重みは HF の
+  # meta-models/Muse-Spark-Open-816B-A42B)。公式 1 本に固定する方針が取れないので、
+  # quantization が fp4 と出ている Nebius / BaseTen を外し、残り 3 社の中だけで
+  # 回す (allow_fallbacks: false なので列挙外には落ちない)。3 社とも quantization は
+  # unknown 表記で、bf16 という保証は無い。価格はどこも 1.25 / 4.25、ctx 1,048,576。
+  - model_name: openrouter/muse-spark-open
+    litellm_params:
+      model: openrouter/meta/muse-spark-open
+      api_key: os.environ/OPEN_ROUTER_API_KEY
+      extra_body:
+        provider: {order: [Together, Fireworks, Modal], allow_fallbacks: false}
+    model_info:
+      max_input_tokens: 1048576
 
   # --- Ollama (host, via the docker bridge gateway) ---
   # Wildcard route: LiteLLM matches `ollama/<name>` at request time (PatternMatchRouter)

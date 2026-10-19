@@ -115,7 +115,7 @@ docker compose up -d --build prism-gw
 **形式変換が要るものだけ**に縮小した:
 
 - `claude-*` — Anthropic API ⇄ OpenAI 形式の変換
-- `gpt-5.6-*` — OpenAI 公式（`drop_params` で推論モデルの非対応パラメータを落とす）
+- `gpt-6*` — OpenAI 公式（`drop_params` で推論モデルの非対応パラメータを落とす。`mode: responses` で Responses API に変換して投げる）
 - `ollama/*` — ワイルドカード展開（`/api/tags` を引いて実在モデルを列挙）
 
 OpenAI 互換な上流（vLLM / sglang / llama.cpp）は **LiteLLM に載せない**。載せると
