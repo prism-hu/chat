@@ -157,15 +157,20 @@ model_list:
   # このアカウントで通ることを確認 (使い捨てコンテナで litellm.responses を直叩き)。
   # 公式 API 側と揃えて 3 つを載せる。gpt-5.6-luna は既存の利用 (fugu の cron 等) の
   # ために残す。他の gpt-5.x は外した。
-  - model_name: codex/gpt-6-astra
+  # 2026-11-20: GPT-6.2 (astra / sol、2026-11-17 公開) へ更新。通ったのは
+  # gpt-6.2-astra / gpt-6.2-sol / gpt-6.1-terra / gpt-6.1-sol / gpt-6-luna、
+  # 拒否は gpt-6.2-luna / gpt-6.2-terra / gpt-6.1-luna (luna の最新は 6 のまま)。
+  # astra / sol / luna の 3 本立ては維持し、terra は載せていない。
+  # 試験は `input` を **list** で渡すこと (文字列だと 400 "Input must be a list")。
+  - model_name: codex/gpt-6.2-astra
     litellm_params:
-      model: chatgpt/gpt-6-astra
+      model: chatgpt/gpt-6.2-astra
     model_info:
       mode: responses
 
-  - model_name: codex/gpt-6.1-sol
+  - model_name: codex/gpt-6.2-sol
     litellm_params:
-      model: chatgpt/gpt-6.1-sol
+      model: chatgpt/gpt-6.2-sol
     model_info:
       mode: responses
 
