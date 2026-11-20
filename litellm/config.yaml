@@ -2,12 +2,12 @@ model_list:
   - model_name: claude-opus-5-5
     litellm_params:
       model: anthropic/claude-opus-5-5
-      api_key: os.environ/CLAUDE_OAUTH_TOKEN
+      api_key: os.environ/ANTHROPIC_API_KEY
 
   - model_name: claude-sonnet-5-5
     litellm_params:
       model: anthropic/claude-sonnet-5-5
-      api_key: os.environ/CLAUDE_OAUTH_TOKEN
+      api_key: os.environ/ANTHROPIC_API_KEY
 
   # --- OpenAI (公式 API 直) ---
   # キーは ~/chat/.env の OPENAI_API_KEY。未設定/空でも litellm は起動し
