@@ -60,7 +60,7 @@ prism-gw と LiteLLM が差し替えるのでクライアントには出ない�
 
 | model_name | 経路 | バックエンド | 課金 | 備考 |
 |---|---|---|---|---|
-| `claude-opus-5-5` / `-sonnet-5-5` | LiteLLM | Anthropic | 従量 (Console。月次 API クレジット) | `ANTHROPIC_API_KEY` |
+| `claude-opus-5-5` / `-sonnet-5-5` / `-haiku-5-5` | LiteLLM | Anthropic | 従量 (Console。月次 API クレジット) | `ANTHROPIC_API_KEY` |
 | `gpt-6-luna` / `gpt-6.1-sol` / `gpt-6-astra` | LiteLLM | OpenAI 公式 API | **従量** | 下位 / 中位 / フラッグシップ |
 | `codex/gpt-6-luna` / `codex/gpt-6.2-sol` / `codex/gpt-6.2-astra` / `codex/gpt-5.6-luna` | LiteLLM | ChatGPT backend | **サブスク枠** | 課金先が上と違う (astra / sol はサブスク側だけ 6.2)。**`stream: true` 必須** |
 | `gemini-3.8-flash` | LiteLLM | Google AI Studio | 従量 (or $10/月クレジット) | thinking 既定 ON、`reasoning_effort: medium` |

@@ -9,6 +9,11 @@ model_list:
       model: anthropic/claude-sonnet-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
 
+  - model_name: claude-haiku-5-5
+    litellm_params:
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+
   # --- OpenAI (公式 API 直) ---
   # キーは ~/chat/.env の OPENAI_API_KEY。未設定/空でも litellm は起動し
   # /v1/models にも並ぶが、リクエストは 401 になる。
