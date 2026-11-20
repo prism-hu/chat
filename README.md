@@ -64,7 +64,7 @@ prism-gw と LiteLLM が差し替えるのでクライアントには出ない�
 | `gpt-6-luna` / `gpt-6.1-sol` / `gpt-6-astra` | LiteLLM | OpenAI 公式 API | **従量** | 下位 / 中位 / フラッグシップ |
 | `codex/gpt-6-luna` / `codex/gpt-6.2-sol` / `codex/gpt-6.2-astra` / `codex/gpt-5.6-luna` | LiteLLM | ChatGPT backend | **サブスク枠** | 課金先が上と違う (astra / sol はサブスク側だけ 6.2)。**`stream: true` 必須** |
 | `gemini-3.8-flash` | LiteLLM | Google AI Studio | 従量 (or $10/月クレジット) | thinking 既定 ON、`reasoning_effort: medium` |
-| `openrouter/mimo-v2.6-pro` / `openrouter/deepseek-v4.1-flash`（浮動）/ `-1017`（固定）/ `openrouter/kimi-k2.6` / `openrouter/muse-spark-open` | LiteLLM | OpenRouter（Xiaomi / DeepSeek / Moonshot 公式に固定。Muse は公式が無く Together / Fireworks / Modal の 3 社） | 従量 | `OPEN_ROUTER_API_KEY`。フォールバックしない |
+| `openrouter/mimo-v2.6-pro` / `openrouter/deepseek-v4.1-flash`（浮動）/ `-1017`（固定）/ `openrouter/muse-spark-open` | LiteLLM | OpenRouter（Xiaomi / DeepSeek 公式に固定。Muse は公式が無く Together / Fireworks / Modal の 3 社） | 従量 | `OPEN_ROUTER_API_KEY`。フォールバックしない |
 | `ollama/<name>` | LiteLLM | Ollama (ホスト実行) | — | ワイルドカード。`ollama pull` したものが自動で並ぶ |
 | `qwen3.6-35b` | **透過** | vLLM (NVFP4) | — | MoE VLM / vision / 78.5 tok/s |
 | `step-3.7-flash` | **透過** | llama.cpp (GGUF IQ4_XS) | — | 198B-A11B。下記の排他枠 |

@@ -230,7 +230,6 @@ model_list:
   #   mimo-v2.6-pro       Xiaomi   0.435 / 0.87   ctx 1,048,576
   #   deepseek-v4.1-flash DeepSeek 0.15  / 0.60   ctx 1,048,576
   #   deepseek-v4.1-flash-1017 同上 (2026-10-18 確認、snapshot 版でも価格は同じ)
-  #   kimi-k2.6           Moonshot 0.95  / 4.00   ctx 262,144 (公開ウェイトが INT4 QAT。公式も int4)
   - model_name: openrouter/mimo-v2.6-pro
     litellm_params:
       model: openrouter/xiaomi/mimo-v2.6-pro
@@ -270,15 +269,6 @@ model_list:
     model_info:
       max_input_tokens: 1048576
 
-  - model_name: openrouter/kimi-k2.6
-    litellm_params:
-      model: openrouter/moonshotai/kimi-k2.6
-      api_key: os.environ/OPEN_ROUTER_API_KEY
-      extra_body:
-        provider: {order: [Moonshot AI], allow_fallbacks: false}
-    model_info:
-      max_input_tokens: 262144
-
   # **Muse Spark Open (meta/muse-spark-open) は Meta 公式のホストが無い** (2026-10-19 時点で
   # Modal / Together / Nebius / Fireworks / BaseTen の 5 社。重みは HF の
   # meta-models/Muse-Spark-Open-816B-A42B)。公式 1 本に固定する方針が取れないので、
@@ -304,7 +294,7 @@ model_list:
       model: ollama/*
       api_base: http://172.28.0.1:11434
 
-  # NOTE: OpenAI 互換の上流 (vLLM qwen3.6, llama.cpp step37, sglang kimi) は
+  # NOTE: OpenAI 互換の上流 (vLLM / SGLang / llama.cpp / TensorFold) は
   # ここには載せない。prism-gw が直接・無改変で中継する (gateway/config.yaml)。
   # LiteLLM を通すと /v1/models の `max_model_len` とストリーム中の累積 usage が
   # 消えるため。ここに戻すなら gateway/config.yaml の該当ルートを外すこと。

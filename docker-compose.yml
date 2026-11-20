@@ -18,10 +18,6 @@ services:
       - DEFAULT_LOCALE=ja
       # LiteLLM is the ONLY model source (Claude / vLLM / Ollama all come through it).
       # Ollama is no longer wired up directly — it is a wildcard route in litellm/config.yaml.
-      #
-      # kimi-k2.6 を生 pass-through (/sglang) に分ける案は取り下げた。認証付き
-      # pass-through が LiteLLM Enterprise 限定で、無料版では proxy を定義した
-      # 時点で起動に失敗するため (litellm/config.yaml のコメント参照)。
       - OPENAI_API_BASE_URL=http://prism-gw:4000/v1
       - OPENAI_API_KEY=${PRISM_GW_API_KEY:?Set PRISM_GW_API_KEY in .env (see .env.example)}
       - ENABLE_OLLAMA_API=false
@@ -59,7 +55,6 @@ services:
       # LiteLLM はホスト非公開なので master key も同じ値を流用する
       # (別にしたいときだけ .env に LITELLM_MASTER_KEY を書く)。
       - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY:-${PRISM_GW_API_KEY}}
-      - KIMI_API_KEY=${KIMI_API_KEY:-}
     volumes:
       # マウントしておくと config 編集 → restart だけで反映される (再ビルド不要)
       - ./gateway/config.yaml:/app/config.yaml:ro
@@ -85,8 +80,6 @@ services:
       # prism-gw の後ろにしか居ないので、既定でゲートウェイのキーを流用する。
       - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY:-${PRISM_GW_API_KEY:?Set PRISM_GW_API_KEY in .env (see .env.example)}}
       - CLAUDE_OAUTH_TOKEN=${CLAUDE_OAUTH_TOKEN:?Set CLAUDE_OAUTH_TOKEN in .env (see .env.example)}
-      # kimi-k2.6 (llens) のみが使う。未設定でも他モデルは動くので必須にはしない。
-      - KIMI_API_KEY=${KIMI_API_KEY:-}
       # gpt-* (OpenAI 公式 API) のみが使う。同上、必須にはしない。
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       # gemini-* (Google AI Studio) のみが使う。同上、必須にはしない。

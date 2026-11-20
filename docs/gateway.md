@@ -5,7 +5,6 @@
 
 ```
 Nucllei / fugu / 外部 ──(PRISM_GW_API_KEY 1本)──> prism-gw :4000 /v1
-                                               ├─ kimi-k2.6       → sglang (llens)   透過
                                                ├─ qwen3.6-35b     → vLLM             透過
                                                ├─ step-3.7-flash  → llama.cpp        透過
                                                └─ その他           → LiteLLM          (Claude / OpenAI / Ollama)
@@ -42,7 +41,7 @@ LiteLLM には認証付きの生 pass-through 機能があるが **Enterprise �
 ## 仕組み
 
 - **認証**: `auth.key`（= `PRISM_GW_API_KEY`）と Bearer を突き合わせる。
-  上流のキー（`KIMI_API_KEY` 等）はここで差し替わり、**クライアントには出ない**
+  上流のキー（upstreams の `api_key`）はここで差し替わり、**クライアントには出ない**
 - **ルーティング**: リクエストボディの `model` を見て上流を決める。パスは `/v1` のまま
   なので、**Nucllei に登録する OpenAI エンドポイントは 1 個で済む**
 - **`/v1/models`**: 全上流を引いて 1 つに統合。どこから来た値でも `max_model_len` に
@@ -71,9 +70,8 @@ auth:
   key: ${PRISM_GW_API_KEY}
 
 upstreams:
-  sglang-llens:
-    base_url: http://llens.med.hokudai.ac.jp:13300/v1
-    api_key: ${KIMI_API_KEY:-}
+  vllm-qwen36:
+    base_url: http://vllm-qwen36:8000/v1
     force_continuous_usage: true      # ライブ tok/s を上流に要求する
   litellm:
     base_url: http://litellm:4000/v1
@@ -81,9 +79,7 @@ upstreams:
     normalize_stream: true            # LiteLLM 経路だけ SSE を行単位で補正（下記）
 
 models:                                # 明示ルート
-  - name: kimi-k2.6                    # クライアントから見える名前
-    upstream: sglang-llens
-  - name: qwen3.6-35b
+  - name: qwen3.6-35b                  # クライアントから見える名前
     upstream: vllm-qwen36
     upstream_model: qwen36             # 上流での実名
     # context: 262144                  # 上流が max_model_len を返さない場合だけ書く
@@ -165,7 +161,7 @@ curl -s -o /dev/null -w "%{http_code}\n" localhost:4000/v1/models
 # ライブ tok/s（usage 付きチャンクが多数あること）
 curl -s -N localhost:4000/v1/chat/completions -H "Authorization: Bearer $K" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"kimi-k2.6","max_tokens":80,"stream":true,
+  -d '{"model":"qwen3.8-flash-next","max_tokens":80,"stream":true,
        "messages":[{"role":"user","content":"1から30まで数えて"}]}' \
   | grep -c '"completion_tokens"'
 ```
