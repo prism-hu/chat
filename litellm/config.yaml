@@ -289,6 +289,20 @@ model_list:
     model_info:
       max_input_tokens: 1048576
 
+  # **Inkling 2 Small (thinkingmachines/inkling-2-small) も Thinking Machines 公式のホストが
+  # 無い** (2026-11-25 時点で PrimeIntellect ×3 / DeepInfra / Modal / Nebius / Together /
+  # Cloudflare の 8 エンドポイント)。Muse と同じく quantization が fp4 / nvfp4 と出ている
+  # 6 つを外し、unknown 表記の Together / Cloudflare の 2 社だけで回す (bf16 の保証は無い)。
+  # 価格は 2 社とも 0.30 / 1.00、ctx 1,048,576。
+  - model_name: openrouter/inkling-2-small
+    litellm_params:
+      model: openrouter/thinkingmachines/inkling-2-small
+      api_key: os.environ/OPEN_ROUTER_API_KEY
+      extra_body:
+        provider: {order: [Together, Cloudflare], allow_fallbacks: false}
+    model_info:
+      max_input_tokens: 1048576
+
   # --- Ollama (host, via the docker bridge gateway) ---
   # Wildcard route: LiteLLM matches `ollama/<name>` at request time (PatternMatchRouter)
   # and lists the host's ACTUAL models in /v1/models by calling Ollama's /api/tags
