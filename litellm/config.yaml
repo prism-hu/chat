@@ -294,10 +294,15 @@ model_list:
   # Cloudflare の 8 エンドポイント)。Muse と同じく quantization が fp4 / nvfp4 と出ている
   # 6 つを外し、unknown 表記の Together / Cloudflare の 2 社だけで回す (bf16 の保証は無い)。
   # 価格は 2 社とも 0.30 / 1.00、ctx 1,048,576。
+  # reasoning_effort は minimal / low / medium / high / xhigh / max (none は「Reasoning is
+  # mandatory」で 400、思考は切れない)。未指定は medium〜high 相当 (2026-11-25 実測)。
+  # **allowed_openai_params が無いと drop_params が reasoning_effort を黙って捨てる** —
+  # この litellm は openrouter/* の reasoning_effort を非対応と判定するため。
   - model_name: openrouter/inkling-2-small
     litellm_params:
       model: openrouter/thinkingmachines/inkling-2-small
       api_key: os.environ/OPEN_ROUTER_API_KEY
+      allowed_openai_params: [reasoning_effort]
       extra_body:
         provider: {order: [Together, Cloudflare], allow_fallbacks: false}
     model_info:
