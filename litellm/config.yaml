@@ -274,6 +274,21 @@ model_list:
     model_info:
       max_input_tokens: 1048576
 
+  # 1214 snapshot (2026-12-17 追加)。DeepSeek 公式は 0.15 / 0.60、ctx 1,048,576。
+  # 1017 と違い allowed_openai_params を付けている — 無いと litellm が openrouter/* の
+  # reasoning_effort を非対応と判定し、drop_params で黙って捨てる (上の reasoning_effort: high
+  # も、クライアントが送る値も届かない)。inkling-2-small の項を参照。
+  - model_name: openrouter/deepseek-v4.1-flash-1214
+    litellm_params:
+      model: openrouter/deepseek/deepseek-v4.1-flash-1214
+      api_key: os.environ/OPEN_ROUTER_API_KEY
+      reasoning_effort: high
+      allowed_openai_params: [reasoning_effort]
+      extra_body:
+        provider: {order: [DeepSeek], allow_fallbacks: false}
+    model_info:
+      max_input_tokens: 1048576
+
   # **Muse Spark Open (meta/muse-spark-open) は Meta 公式のホストが無い** (2026-10-19 時点で
   # Modal / Together / Nebius / Fireworks / BaseTen の 5 社。重みは HF の
   # meta-models/Muse-Spark-Open-816B-A42B)。公式 1 本に固定する方針が取れないので、
