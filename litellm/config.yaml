@@ -231,6 +231,10 @@ model_list:
   # OpenRouter は既定だと価格順に振るので、同じモデル ID でも fp4 の格安ホストに
   # 落ちて品質がぶれる (deepseek-v4.1-flash は 2026-10-13 時点で 30 社弱、半分が fp4)。
   # 公式が落ちているときはエラーで返る — 黙って別物になるよりよい。
+  # **全ルートに allowed_openai_params: [reasoning_effort] を付ける。** この litellm は
+  # openrouter/* の reasoning_effort を非対応と判定し、drop_params で黙って捨てる
+  # (litellm_params に書いた値も、クライアントが送る値も届かない)。2026-12-17 までは
+  # inkling / 1214 以外がこの状態だった。付ければ上流の検証まで届き、不正値は 400 になる。
   # 価格 ($/1M tokens, in/out、2026-10-13 の /api/v1/models/<id>/endpoints):
   #   mimo-v2.6-pro       Xiaomi   0.435 / 0.87   ctx 1,048,576
   #   deepseek-v4.1-flash DeepSeek 0.15  / 0.60   ctx 1,048,576
@@ -239,6 +243,7 @@ model_list:
     litellm_params:
       model: openrouter/xiaomi/mimo-v2.6-pro
       api_key: os.environ/OPEN_ROUTER_API_KEY
+      allowed_openai_params: [reasoning_effort]
       extra_body:
         provider: {order: [Xiaomi], allow_fallbacks: false}
     model_info:
@@ -249,6 +254,7 @@ model_list:
       model: openrouter/deepseek/deepseek-v4.1-flash
       api_key: os.environ/OPEN_ROUTER_API_KEY
       reasoning_effort: high
+      allowed_openai_params: [reasoning_effort]
       extra_body:
         provider: {order: [DeepSeek], allow_fallbacks: false}
     model_info:
@@ -263,21 +269,20 @@ model_list:
   # reasoning_effort は公式の既定 (high) と同じだが明示しておく (gpt/gemini と同じく
   # 「何も送らないクライアント」の保険)。DeepSeek の段は low / high / max の 3 つで、
   # medium / xhigh は high に、ultra は max に読み替えられる (公式 Thinking Mode の表)。
-  # 段を変えても思考トークンはばらつきに埋もれる (2026-10-18 実測、1017・各 3 回)。
+  # ※ 2026-10-18 の「段を変えても思考トークンはばらつきに埋もれる」(1017・各 3 回) は
+  #   reasoning_effort が litellm で捨てられていた状態の測定 — 無効。測り直しが要る。
   - model_name: openrouter/deepseek-v4.1-flash-1017
     litellm_params:
       model: openrouter/deepseek/deepseek-v4.1-flash-1017
       api_key: os.environ/OPEN_ROUTER_API_KEY
       reasoning_effort: high
+      allowed_openai_params: [reasoning_effort]
       extra_body:
         provider: {order: [DeepSeek], allow_fallbacks: false}
     model_info:
       max_input_tokens: 1048576
 
   # 1214 snapshot (2026-12-17 追加)。DeepSeek 公式は 0.15 / 0.60、ctx 1,048,576。
-  # 1017 と違い allowed_openai_params を付けている — 無いと litellm が openrouter/* の
-  # reasoning_effort を非対応と判定し、drop_params で黙って捨てる (上の reasoning_effort: high
-  # も、クライアントが送る値も届かない)。inkling-2-small の項を参照。
   - model_name: openrouter/deepseek-v4.1-flash-1214
     litellm_params:
       model: openrouter/deepseek/deepseek-v4.1-flash-1214
@@ -299,6 +304,7 @@ model_list:
     litellm_params:
       model: openrouter/meta/muse-spark-open
       api_key: os.environ/OPEN_ROUTER_API_KEY
+      allowed_openai_params: [reasoning_effort]
       extra_body:
         provider: {order: [Together, Fireworks, Modal], allow_fallbacks: false}
     model_info:
@@ -311,8 +317,6 @@ model_list:
   # 価格は 2 社とも 0.30 / 1.00、ctx 1,048,576。
   # reasoning_effort は minimal / low / medium / high / xhigh / max (none は「Reasoning is
   # mandatory」で 400、思考は切れない)。未指定は medium〜high 相当 (2026-11-25 実測)。
-  # **allowed_openai_params が無いと drop_params が reasoning_effort を黙って捨てる** —
-  # この litellm は openrouter/* の reasoning_effort を非対応と判定するため。
   - model_name: openrouter/inkling-2-small
     litellm_params:
       model: openrouter/thinkingmachines/inkling-2-small
