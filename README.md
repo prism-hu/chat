@@ -29,7 +29,7 @@ Ray/NCCL の残骸が残ると次回の起動が固まる（[docs/dgx-spark-tp2.
 
 ```bash
 glm53-flash/stop.sh                        # 動いている 2 台構成のモデルを両ノードで止める（他のモデルは各 stop.sh）
-ssh ken@10.0.0.2 sudo shutdown -h now      # worker (gx10)
+ssh -t ken@10.0.0.2 sudo shutdown -h now   # worker (gx10)。sudo がパスワードを聞くので -t
 sudo shutdown -h now                       # head (spark)
 ```
 
