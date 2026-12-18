@@ -21,6 +21,22 @@ NVIDIA DGX Spark (128GB 統合メモリ) **2 台**: enda-spark（head、サー�
 （worker）。CX7 の port 0 同士を QSFP で直結し、`10.0.0.1` / `10.0.0.2`（`cx7` 接続、MTU 9000、
 RDMA 実測 109 Gb/s）。2 台構成のモデルは worker を ssh（`ken@10.0.0.2`）で起動する。
 
+### 電源を落とす・入れる
+
+電源ボタンやケーブルで切らず、2 台構成のモデルを止めてから worker → head の順に shutdown する。
+Ray/NCCL の残骸が残ると次回の起動が固まる（[docs/dgx-spark-tp2.md](docs/dgx-spark-tp2.md)）。
+どれも gx10 への ssh（鍵にパスフレーズあり）と sudo が要るので、ken の端末から叩く。
+
+```bash
+glm53-flash/stop.sh                        # 動いている 2 台構成のモデルを両ノードで止める（他のモデルは各 stop.sh）
+ssh ken@10.0.0.2 sudo shutdown -h now      # worker (gx10)
+sudo shutdown -h now                       # head (spark)
+```
+
+電源を入れたら head と worker の両方を上げる。`prism-gw` と `litellm` は `restart: unless-stopped`
+なので自動で上がる。nucllei と GPU のモデルは自動では上がらないので、使うものを上げる
+（GLM なら `glm53-flash/start.sh`）。
+
 ## ドキュメント
 
 | | |
@@ -120,8 +136,8 @@ util と cgroup 上限は固定値で、レシピの memwatch（メモリ見張�
 
 **大物はいずれも既定では起動しない**（2026-09-22 から compose の `heavy`
 profile）。`docker compose up -d` で上がるのは `prism-gw` / `litellm` / `nucllei`
-の 3 つだけ。この 3 つも `restart: "no"`（2026-09-28 から）で、ホスト再起動・docker
-daemon 再起動では上がらない。使うときに `docker compose up -d` する。使うときだけ明示的に上げる:
+の 3 つだけ。ホスト再起動で自動で上がるのは `prism-gw` と `litellm`（`restart: unless-stopped`、
+:4000 に依存するクライアントがあるため）で、`nucllei` は `restart: "no"`。大物は使うときだけ明示的に上げる:
 
 ```bash
 docker compose --profile heavy up -d vllm-qwen36      # 35B-A3B VLM
